@@ -125,20 +125,20 @@ TEST_F(MessageExchangeTest, StringBlockData) {
 }
 
 namespace {
-constexpr uint8_t TEST_BUFFER_VALUES[] = {1, 2, 3, 4, 5};
-constexpr std::size_t TEST_BUFFER_SIZE = sizeof(TEST_BUFFER_VALUES);
+constexpr std::array<uint8_t, 5> TEST_BUFFER_VALUES = {1, 2, 3, 4, 5};
+constexpr std::size_t TEST_BUFFER_SIZE = TEST_BUFFER_VALUES.size();
 } // namespace
 
 TEST_F(MessageExchangeTest, BufferBlockSize) {
     const BufferBlock block(
-        std::span{reinterpret_cast<const std::byte*>(TEST_BUFFER_VALUES),
+        std::span{reinterpret_cast<const std::byte*>(TEST_BUFFER_VALUES.data()),
                   TEST_BUFFER_SIZE});
     EXPECT_EQ(block.size(), TEST_BUFFER_SIZE);
 }
 
 TEST_F(MessageExchangeTest, BufferBlockData) {
     const BufferBlock block(
-        std::span{reinterpret_cast<const std::byte*>(TEST_BUFFER_VALUES),
+        std::span{reinterpret_cast<const std::byte*>(TEST_BUFFER_VALUES.data()),
                   TEST_BUFFER_SIZE});
     const auto* data = block.data();
     for (auto i = 0U; i < TEST_BUFFER_SIZE; ++i) {
@@ -202,7 +202,7 @@ TEST_F(MessageExchangeTest, MessageComposerPushString) {
 TEST_F(MessageExchangeTest, MessageComposerPushBuffer) {
     MessageComposer composer;
     composer.push(
-        std::span{reinterpret_cast<const std::byte*>(TEST_BUFFER_VALUES),
+        std::span{reinterpret_cast<const std::byte*>(TEST_BUFFER_VALUES.data()),
                   TEST_BUFFER_SIZE});
     composer.clear();
 }
@@ -282,8 +282,8 @@ TEST_F(MessageExchangeTest, MessageDecoderReadString) {
 TEST_F(MessageExchangeTest, MessageDecoderReadVector) {
     ConnectSockets();
 
-    const std::vector test_vector(TEST_BUFFER_VALUES,
-                                  TEST_BUFFER_VALUES + TEST_BUFFER_SIZE);
+    const std::vector test_vector(TEST_BUFFER_VALUES.begin(),
+                                  TEST_BUFFER_VALUES.end());
     const auto size = test_vector.size();
 
     std::array<char, sizeof(std::size_t)> buffer;
