@@ -30,7 +30,8 @@ def test_stats_per_channel_nan_aware():
     assert first['max'] == pytest.approx(8.0)
     assert first['mean'] == pytest.approx(4.5)
     assert first['nan'] == 0
-    assert second['nan'] == 1 and second['inf'] == 1
+    assert second['nan'] == 1
+    assert second['inf'] == 1
     assert stats['dtype'] == 'float32'
 
 
@@ -38,7 +39,8 @@ def test_stats_all_nan_channel_reports_none():
     arr = np.full((2, 2, 1), np.nan, dtype=np.float32)
     stats = compute_stats(arr, float_meta(arr))
     channel = stats['per_channel'][0]
-    assert channel['min'] is None and channel['mean'] is None
+    assert channel['min'] is None
+    assert channel['mean'] is None
     assert channel['nan'] == 4
 
 
@@ -148,7 +150,9 @@ def test_dump_npy_default_path_is_sanitized(dump_dir):
     path = dump_npy(arr, 'img->data[0]', 3)
     assert path.endswith('.npy')
     name = os.path.basename(path)
-    assert '(' not in name and '>' not in name and '[' not in name
+    assert '(' not in name
+    assert '>' not in name
+    assert '[' not in name
     # The default dir is per-user, so another user cannot pre-own it.
     assert (os.path.basename(os.path.dirname(path))
             == 'oid-dumps-' + _current_user())
