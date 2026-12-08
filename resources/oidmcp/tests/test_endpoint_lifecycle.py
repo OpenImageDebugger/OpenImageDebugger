@@ -259,6 +259,7 @@ def test_stale_tmp_does_not_block_start(tmp_path, monkeypatch):
     (agent_dir / ('%d.json.tmp' % os.getpid())).write_text('stale')
     path = ep.start(FakeBridge(), FakeWindow())
     try:
-        assert path is not None and os.path.exists(path)
+        assert path is not None
+        assert os.path.exists(path)
     finally:
         ep.shutdown()
