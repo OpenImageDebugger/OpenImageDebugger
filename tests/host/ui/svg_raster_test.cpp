@@ -25,6 +25,8 @@
 
 #include "host/ui/svg_raster.h"
 
+#include <array>
+
 #include <gtest/gtest.h>
 
 #include "host/ui/icons/label_red_channel_svg.h"
@@ -73,9 +75,10 @@ TEST(SvgRaster, GoToXIconRasterizes) {
 }
 
 TEST(SvgRaster, GarbageInputReturnsEmpty) {
-    constexpr unsigned char garbage[] = {'n', 'o', 't', ' ', 's', 'v', 'g'};
-    EXPECT_TRUE(
-        oid::host::rasterize_svg(garbage, sizeof(garbage), 10, 10).empty());
+    constexpr std::array<unsigned char, 7> garbage = {
+        'n', 'o', 't', ' ', 's', 'v', 'g'};
+    EXPECT_TRUE(oid::host::rasterize_svg(garbage.data(), garbage.size(), 10, 10)
+                    .empty());
     EXPECT_TRUE(
         oid::host::rasterize_svg(
             oid::host::icons::X_SVG, sizeof(oid::host::icons::X_SVG), 0, 10)

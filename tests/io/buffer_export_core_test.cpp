@@ -41,10 +41,10 @@
 TEST(ExportCore, NormalizeUint8GrayIdentityContrast) {
     // 2x2 single-channel uint8, bc = {1,1,1,1, 0,0,0,0} (gain 1, bias 0),
     // layout "rgba"
-    constexpr std::uint8_t px[] = {0, 64, 128, 255};
+    constexpr std::array<std::uint8_t, 4> px = {0, 64, 128, 255};
     const auto [width, height, pixels] =
         oid::BufferExporter::normalize_to_rgba8_raw(
-            px,
+            px.data(),
             {.type = oid::BufferType::UNSIGNED_BYTE,
              .width = 2,
              .height = 2,
@@ -56,9 +56,9 @@ TEST(ExportCore, NormalizeUint8GrayIdentityContrast) {
     ASSERT_EQ(height, 2);
     ASSERT_EQ(pixels.size(), 16u);
     // Grayscale repeats ch0 into G,B; A=255.
-    const std::uint8_t expected[] = {
+    const std::array<std::uint8_t, 16> expected = {
         0, 0, 0, 255, 64, 64, 64, 255, 128, 128, 128, 255, 255, 255, 255, 255};
-    EXPECT_TRUE(std::equal(pixels.begin(), pixels.end(), expected));
+    EXPECT_TRUE(std::equal(pixels.begin(), pixels.end(), expected.begin()));
 }
 
 TEST(ExportCore, NormalizeFloatScalesTo255) {
@@ -135,11 +135,12 @@ TEST(ExportCore, NormalizeStillClampsAboveTheRange) {
 }
 
 TEST(ExportCore, OctaveGoldenBytes) {
-    const std::uint8_t px[] = {1, 2, 3, 4, 5, 6}; // 3 wide, 2 high, 1ch, step=3
+    const std::array<std::uint8_t, 6> px = {
+        1, 2, 3, 4, 5, 6}; // 3 wide, 2 high, 1ch, step=3
     const auto p = oid::test::scratch_dir() / "oid_p5_golden.oct";
     std::filesystem::remove(p);
     ASSERT_TRUE(oid::BufferExporter::export_octave_raw(
-        px, oid::BufferType::UNSIGNED_BYTE, 3, 2, 1, 3, p.string()));
+        px.data(), oid::BufferType::UNSIGNED_BYTE, 3, 2, 1, 3, p.string()));
     std::ifstream is{p, std::ios::binary};
     std::vector<char> got{std::istreambuf_iterator<char>(is), {}};
     // "uint8\n" + int32 LE height=2, width=3, channels=1 + 6 payload bytes
@@ -151,11 +152,12 @@ TEST(ExportCore, OctaveGoldenBytes) {
 }
 
 TEST(ExportCore, NpyGoldenBytes) {
-    const std::uint8_t px[] = {1, 2, 3, 4, 5, 6}; // 3 wide, 2 high, 1ch, step=3
+    const std::array<std::uint8_t, 6> px = {
+        1, 2, 3, 4, 5, 6}; // 3 wide, 2 high, 1ch, step=3
     const auto p = oid::test::scratch_dir() / "oid_npy_golden.npy";
     std::filesystem::remove(p);
     ASSERT_TRUE(oid::BufferExporter::export_npy_raw(
-        px, oid::BufferType::UNSIGNED_BYTE, 3, 2, 1, 3, p.string()));
+        px.data(), oid::BufferType::UNSIGNED_BYTE, 3, 2, 1, 3, p.string()));
     std::ifstream is{p, std::ios::binary};
     std::vector<char> got{std::istreambuf_iterator(is), {}};
 
@@ -267,22 +269,24 @@ TEST(ExportCore, NpyRoundTripsThroughReader) {
 }
 
 TEST(ExportCore, NpyMultiChannelShapeIs3D) {
-    const std::uint8_t px[] = {1, 2, 3, 4, 5, 6, 7, 8}; // 2x2, 2ch, step=2
+    const std::array<std::uint8_t, 8> px = {
+        1, 2, 3, 4, 5, 6, 7, 8}; // 2x2, 2ch, step=2
     const auto p = oid::test::scratch_dir() / "oid_3d.npy";
     std::filesystem::remove(p);
     ASSERT_TRUE(oid::BufferExporter::export_npy_raw(
-        px, oid::BufferType::UNSIGNED_BYTE, 2, 2, 2, 2, p.string()));
+        px.data(), oid::BufferType::UNSIGNED_BYTE, 2, 2, 2, 2, p.string()));
     std::ifstream is{p, std::ios::binary};
     const std::string data{std::istreambuf_iterator(is), {}};
     EXPECT_NE(data.find("'shape': (2, 2, 2)"), std::string::npos);
 }
 
 TEST(ExportCore, NpyMultiChannelRoundTripsThroughReader) {
-    const std::uint8_t px[] = {1, 2, 3, 4, 5, 6, 7, 8}; // 2x2, 2ch, step=2
+    const std::array<std::uint8_t, 8> px = {
+        1, 2, 3, 4, 5, 6, 7, 8}; // 2x2, 2ch, step=2
     const auto p = oid::test::scratch_dir() / "oid_rt_3d.npy";
     std::filesystem::remove(p);
     ASSERT_TRUE(oid::BufferExporter::export_npy_raw(
-        px, oid::BufferType::UNSIGNED_BYTE, 2, 2, 2, 2, p.string()));
+        px.data(), oid::BufferType::UNSIGNED_BYTE, 2, 2, 2, 2, p.string()));
     std::ifstream is{p, std::ios::binary};
     std::vector<std::byte> raw;
     for (std::istreambuf_iterator<char> it{is}, end; it != end; ++it) {
@@ -297,5 +301,5 @@ TEST(ExportCore, NpyMultiChannelRoundTripsThroughReader) {
     EXPECT_EQ(arr->bytes.size(), sizeof(px));
     EXPECT_TRUE(std::equal(arr->bytes.begin(),
                            arr->bytes.end(),
-                           reinterpret_cast<const std::byte*>(px)));
+                           reinterpret_cast<const std::byte*>(px.data())));
 }
