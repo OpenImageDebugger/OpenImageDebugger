@@ -94,7 +94,9 @@ jobs:
           fi
           xcodebuild -version
 
-      - name: Setup ${{ matrix.ccache-variant }}
+      # Homebrew has no Intel bottles: `brew install ccache` is a 6 h source build.
+      - if: ${{ !contains(matrix.os, 'intel') }}
+        name: Setup ${{ matrix.ccache-variant }}
         uses: hendrikmuhs/ccache-action@c8eb9d11a6190c4bad1cf7dbe822b648672895ae # 1.2.27
         with:
           verbose: 1
@@ -113,8 +115,8 @@ jobs:
       - name: Build
         shell: bash
         env:
-          CMAKE_C_COMPILER_LAUNCHER: ${{ matrix.ccache-variant }}
-          CMAKE_CXX_COMPILER_LAUNCHER: ${{ matrix.ccache-variant }}
+          CMAKE_C_COMPILER_LAUNCHER: ${{ !contains(matrix.os, 'intel') && matrix.ccache-variant || '' }}
+          CMAKE_CXX_COMPILER_LAUNCHER: ${{ !contains(matrix.os, 'intel') && matrix.ccache-variant || '' }}
         # see https://stackoverflow.com/a/24470998/5843895 and https://cliutils.gitlab.io/modern-cmake/chapters/intro/running.html
         #
         # CMAKE_MSVC_DEBUG_INFORMATION_FORMAT keeps MSVC debug info inside the
