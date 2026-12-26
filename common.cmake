@@ -34,7 +34,8 @@ set(CMAKE_CXX_EXTENSIONS False)
 find_package(Threads REQUIRED)
 
 add_compile_options("$<$<CXX_COMPILER_ID:AppleClang,Clang,GNU>:-Wall;-Wextra;-pedantic;-Werror>")
-add_compile_options("$<$<CXX_COMPILER_ID:MSVC>:/W4;/WX>")
+# /wd4702: Eigen's headers raise C4702 at codegen, past the /external flags.
+add_compile_options("$<$<CXX_COMPILER_ID:MSVC>:/W4;/WX;/wd4702>")
 
 # The MSVC CRT flags std::getenv with deprecation warning C4996, which /WX
 # turns into a hard error.
